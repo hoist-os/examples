@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web server on Hoist OS</title>
+<style>
+  body {
+    display: grid; align-content: center; box-sizing: border-box; min-height: 100vh; margin: 0; padding: 8vh 8vw;
+    font-family: system-ui, "Liberation Sans", Arial, sans-serif; color: #c9d4e0; background: #0b1f33;
+  }
+  h1 { margin: 0 0 1rem; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+  p { max-width: 40rem; margin: 0 0 2rem; font-size: 1.125rem; line-height: 1.5; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0; }
+  dt { color: #8fa3b8; }
+  dd { margin: 0; color: #fff; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  code { font-family: ui-monospace, "Liberation Mono", monospace; color: #90baff; }
+</style>
+</head>
+<body>
+<main>
+{{- /* A template of Caddy. `html` makes text of the value: whoever sets it writes no markup into the page. */ -}}
+{{- $greeting := env "SITE_GREETING" }}
+<h1>{{ if $greeting }}{{ html $greeting }}{{ else }}It works{{ end }}</h1>
+<p>This page comes from a web server on a device that runs Hoist OS.
+{{- if not $greeting }} Give it a greeting: <code>hoist fleet set-env FLEET SITE_GREETING=hello</code>{{ end }}</p>
+<dl>
+  <dt>Asked for as</dt><dd>{{ html .Host }}</dd>
+  <dt>Asked from</dt><dd>{{ html .RemoteIP }}</dd>
+  <dt>Time on the device</dt><dd>{{ now.UTC.Format "2006-01-02 15:04:05" }} UTC</dd>
+</dl>
+</main>
+</body>
+</html>

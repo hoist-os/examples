@@ -1,0 +1,13 @@
+# The files of /srv on port 8080, over plain http.
+{
+	# No port to change these settings while the server runs, and no copy of them on disk.
+	admin off
+	persist_config off
+}
+
+:8080 {
+	root * /srv
+	# Pages are templates: index.html shows SITE_GREETING and the time of the device.
+	templates
+	file_server
+}

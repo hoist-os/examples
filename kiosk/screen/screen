@@ -1,0 +1,19 @@
+#!/bin/sh
+# The screen of the kiosk: an X server on the device's own screen. When it ends, the container
+# ends, and the engine starts the service again.
+set -eu
+
+# What a power cut leaves: the lock, with which no new server starts, and the old socket.
+rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
+chmod 1777 /tmp/.X11-unix
+
+# A stop ends the X server first, which gives the screen back to the device's console.
+trap 'kill "$xorg" 2>/dev/null; wait "$xorg" 2>/dev/null; exit 0' TERM INT
+
+# On a console of its own, without a pointer, and never dark.
+# -ac: whoever has the socket may draw. Only the services of this app that mount its volume have
+#   it, and the server listens nowhere else.
+Xorg :0 vt7 -nocursor -s 0 -dpms -ac -nolisten tcp -nolisten local &
+xorg=$!
+wait "$xorg" || true
+exit 1

@@ -1,0 +1,21 @@
+name: web-server
+services:
+  # The web server: Caddy with the pages of web/site. It has no rights on the device.
+  web:
+    build:
+      context: web
+    environment:
+      # What the page says in large letters. It has no value here: the fleet, a group or the
+      # device sets it.
+      SITE_GREETING:
+    # Port 8080 of the device, for everybody in its network. With 127.0.0.1 in place of 0.0.0.0
+    # it is for the device alone, and `hoist tunnel` still reaches it.
+    ports: ["0.0.0.0:8080:8080"]
+    # The device asks for the page itself. A server that stops answering is reported as unhealthy.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

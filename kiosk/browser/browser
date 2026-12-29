@@ -1,0 +1,40 @@
+#!/bin/bash
+# The browser of the kiosk, full screen on the screen of the other service. When it ends, or the
+# screen goes away, the container ends, and the engine starts the service again.
+set -eu
+
+url=${KIOSK_URL:-}
+# An address and nothing else: a value that begins with a dash would be an option of the browser.
+# https only: whoever sets the variable chooses the page, and anybody on the way could change a
+# page that comes over http. Where a page leads is the browser's to refuse: policy.json.
+case $url in
+    '') url=file:///usr/share/kiosk/index.html ;;
+    https://*) ;;
+    *)
+        echo "kiosk: KIOSK_URL has to begin with https://" >&2
+        exit 1
+        ;;
+esac
+
+trap 'exit 0' TERM INT
+
+# A kiosk remembers nothing: not the profile, and nothing else that a page left in its home.
+rm -rf /tmp/profile "$HOME"/.[!.]* "$HOME"/*
+
+export DISPLAY=:0
+until size=$(xdpyinfo 2>/dev/null | awk '/dimensions:/ { print $2 }') && [ -n "$size" ]; do
+    sleep 0.5
+done
+
+# --no-sandbox: Chromium's own sandbox needs user namespaces, which a Hoist OS device has switched
+#   off. What holds a page is this container, which has no rights on the device.
+# --disable-dev-shm-usage: /dev/shm of a container has 64 MB, which a larger page fills.
+# --window-size: one more than the screen each way. With exactly its size Chromium makes the window
+#   one smaller without a window manager, which leaves a black line at the right and at the bottom.
+IFS=x read -r width height <<<"$size"
+chromium --kiosk --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run \
+    --noerrdialogs --window-position=0,0 --window-size="$((width + 1)),$((height + 1))" \
+    --user-data-dir=/tmp/profile "$url" &
+
+wait -n || true
+exit 1
