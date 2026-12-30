@@ -21,7 +21,7 @@ hoist push pi --rollout --auto-approve
 
 ## Open the page
 
-From a computer in the device's network, at `http://ADDRESS:8080/`. The device reports its addresses: they are on its page in the Console, and under `inventory` in what this shows:
+From a computer in the device's network, at `http://ADDRESS:8080/`. The device reports its addresses: they are on its page in the Console, and under `reported`, in `inventory`, in what this shows:
 
 ```sh
 hoist device show DEVICE
@@ -35,7 +35,7 @@ hoist tunnel DEVICE_ID 8080:8080 --reason "Web server"
 
 While this runs, `http://127.0.0.1:8080/` on your computer is the page of the device.
 
-A virtual device has no address in your network. Start it with `FORWARD=8080:8080 hoist vm run IMAGE`, and the page is at `http://127.0.0.1:8080/` too.
+A virtual device has no address in your network. Start it with `FORWARD=8080:8080`, and with the file that keeps its disk, or it starts as a new device: `OVERLAY=lab.qcow2 FORWARD=8080:8080 hoist vm run lab.raw`. Then the page is at `http://127.0.0.1:8080/` too.
 
 ## Give it a greeting
 

@@ -18,13 +18,13 @@ It needs `hoist` 0.2.8 and a device whose system knows these rights. A device wi
 
 ## Run it on a virtual device
 
-You need `hoist`, Docker or Podman, and QEMU, as for [every virtual device](https://docs.hoistos.dev/get-started/first-device/#set-up-your-computer). With a login at `dev.hoistos.dev`:
+You need `hoist`, Docker or Podman, and QEMU, as for [every virtual device](https://docs.hoistos.dev/get-started/first-device/#set-up-your-computer). On Fedora, install `qemu-system-x86` too: without it, QEMU opens no window. With a login at `dev.hoistos.dev`:
 
 ```sh
 hoist login dev.hoistos.dev
 hoist fleet create kiosks --device-type x86-64
 hoist release keygen                                 # once; skip it if you have a key
-hoist flash kiosk.raw --fleet kiosks --auto-approve
+hoist flash kiosk.raw --fleet kiosks --auto-approve --remote-access
 OVERLAY=kiosk.qcow2 hoist vm run kiosk.raw -m 2G     # 2 GB of memory, in QEMU's words
 ```
 
@@ -46,7 +46,12 @@ The browser starts again with the new address.
 
 If `hoist` answers that the change is queued, the deployment of the push has not ended yet. With one device in the fleet that takes some seconds more than the kiosk needs to appear; with more, it goes on in phases, each with a wait. The change begins by itself when that one has ended: `hoist deploy show DEPLOYMENT_ID --watch` follows it.
 
-The address has to begin with `https://`. With anything else the browser does not start, and its log says why: `hoist ssh DEVICE_ID --reason "Kiosk" -- docker logs hoist-browser-1`, as an administrator.
+The address has to begin with `https://`. With anything else the browser does not start, and its log says why. An administrator can read it, once [remote access](https://docs.hoistos.dev/guides/log-in-to-a-device/) is on for the fleet:
+
+```sh
+hoist fleet remote-access kiosks on
+hoist ssh DEVICE_ID --reason "Kiosk" -- docker logs hoist-browser-1
+```
 
 `hoist group set-env` and `hoist device set-env` give some kiosks another page than the rest of the fleet: see [one value for the fleet, another for a device](https://docs.hoistos.dev/guides/variables/#one-value-for-the-fleet-another-for-a-device).
 
