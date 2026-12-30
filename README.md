@@ -1,12 +1,13 @@
 # Hoist OS examples
 
-Apps to start from. Each folder is an app that `hoist push` builds, signs and uploads as it is, and its README says what the app does and what it may do on a device.
+Apps and a firmware to start from. `web-server` and `kiosk` are apps that `hoist push` builds, signs and uploads as they are, and each README says what the app does and what it may do on a device. `esp32-ota` is a firmware for an ESP32 board, with the changes that put Hoist OS into it.
 
 | Example | What it is |
 |---|---|
 | [`web-server`](web-server) | A web server on a device: one page on port 8080 |
 | [`kiosk`](kiosk) | A browser in kiosk mode on the device's own screen: one page, full screen |
+| [`esp32-ota`](esp32-ota) | A firmware for an ESP32 board that makes a light blink, and how Hoist OS updates it over the air |
 
-To run one you need a login at a Hoist OS server, the [command line](https://docs.hoistos.dev/get-started/install/) and a device in a fleet, as [Enroll your first device](https://docs.hoistos.dev/get-started/first-device/) makes one. The [documentation](https://docs.hoistos.dev/examples/) has a page for each example, with the same text.
+To run an app you need a login at a Hoist OS server, the [command line](https://docs.hoistos.dev/get-started/install/) and a device in a fleet, as [Enroll your first device](https://docs.hoistos.dev/get-started/first-device/) makes one. The firmware needs ESP-IDF and a board. The [documentation](https://docs.hoistos.dev/examples/) has a page for each example, with the same text.
 
 This repository is a copy. The examples are written and tested together with Hoist OS, and every publication of the documentation that changes one brings a commit here. So a change made here does not last: tell us what is wrong or missing, and we change it at the source.

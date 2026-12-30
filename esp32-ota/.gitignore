@@ -1,0 +1,7 @@
+# What a build makes
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+# A configured image holds the token and the password of the Wi-Fi
+*.bin
