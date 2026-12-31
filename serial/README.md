@@ -24,7 +24,7 @@ Put the name into [`compose.yaml`](compose.yaml) in place of `usb-YOUR_ADAPTER-i
 
 ## Run it
 
-You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. The build runs programs, so to build for a Raspberry Pi on a PC, the PC needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution. With a fleet `pi` of Raspberry Pis, in this folder:
+You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. The build runs programs, so to build for a Raspberry Pi on an x86-64 computer, that computer needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution. With a fleet `pi` of Raspberry Pis, in this folder:
 
 ```sh
 hoist release keygen                                 # once; skip it if you have a key
@@ -74,7 +74,7 @@ The service starts again with the new value.
 
 ## What to expect on each device type
 
-A Raspberry Pi and a PC take the adapter at a USB port. A virtual device has none, and the release fails there.
+An industrial PC, a gateway and a Raspberry Pi take the adapter at a USB port. A virtual device has none, and the release fails there.
 
 ## Files
 

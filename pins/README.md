@@ -29,7 +29,7 @@ These pins carry 3.3 V. Never connect one to 5 V. A resistor of about 1 kΩ in t
 
 ## Run it
 
-You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. The build runs programs, so to build for a Raspberry Pi on a PC, the PC needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution. With a fleet `pi` of Raspberry Pis, in this folder:
+You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. The build runs programs, so to build for a Raspberry Pi on an x86-64 computer, that computer needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution. With a fleet `pi` of Raspberry Pis, in this folder:
 
 ```sh
 hoist release keygen                                 # once; skip it if you have a key
@@ -74,7 +74,7 @@ Without the wire, line 27 reads 0 both times.
 |---|---|
 | Raspberry Pi 4 | `/dev/gpiochip0`, the header |
 | Raspberry Pi 5 | The first line of the log names the chip. The header is the one named `pinctrl-rp1` |
-| A PC (`x86-64`) | Usually none that you can wire |
+| An industrial PC or a gateway (`x86-64`) | Usually none that you can wire |
 | A virtual device | None |
 
 For a USB serial adapter there is the example [Serial port](https://docs.hoistos.dev/examples/serial/).

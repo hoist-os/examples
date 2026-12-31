@@ -25,7 +25,7 @@ It needs `hoist` 0.2.15 and a device whose system knows `network_mode`. A device
 
 ## Run it
 
-You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. `hoist` builds the images on your computer, and these builds run programs. To build for a Raspberry Pi on a PC, the PC needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution.
+You need `hoist`, Docker or Podman, and a device in a fleet: [Enroll devices](https://docs.hoistos.dev/guides/enroll-devices/) says how to make one. `hoist` builds the images on your computer, and these builds run programs. To build for a Raspberry Pi on an x86-64 computer, that computer needs an emulator for arm64: Docker Desktop has one, on Linux install `qemu-user-static` of your distribution.
 
 With a fleet `pi` of Raspberry Pis, in this folder, where `DEVICE` is the name or the id of a device that you can walk to:
 
@@ -107,7 +107,7 @@ When the device goes out of reach or is switched off, the program says so and co
 | Device | Radio |
 |---|---|
 | Raspberry Pi 4 and 5 | On the board |
-| A PC (`x86-64`) | Built in, or a USB adapter. It needs a driver and often firmware in the system |
+| An industrial PC or a gateway (`x86-64`) | Built in, or a USB adapter. It needs a driver and often firmware in the system |
 | A virtual device | None: the program says so and keeps looking |
 
 A system from before Bluetooth came into Hoist OS has no driver for it: the program finds no adapter, or the device refuses the release as above.

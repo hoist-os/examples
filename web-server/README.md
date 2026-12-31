@@ -4,7 +4,7 @@ A web server on a device: one page on port 8080. The page shows a greeting, the 
 
 The app has one service, **`web`**: [Caddy](https://caddyserver.com) with the files of [`web/site`](web/site). It has no rights on the device and does not run as root.
 
-It is the smallest app that `hoist` builds itself, and it runs on every Linux device type: a Raspberry Pi, a PC, a virtual device.
+It is the smallest app that `hoist` builds itself, and it runs on every Linux device type: an industrial PC, a gateway, a Raspberry Pi, a virtual device.
 
 ## Run it
 
@@ -15,7 +15,7 @@ hoist release keygen                                 # once; skip it if you have
 hoist push pi --rollout --auto-approve
 ```
 
-`hoist` builds the image for the processor of the fleet's devices, shows what it signs, asks for the passphrase of your key and uploads. For a Raspberry Pi that is arm64, also on a PC: the build runs nothing, so it needs no emulator. Unpacked, the image has about 60 MB.
+`hoist` builds the image for the processor of the fleet's devices, shows what it signs, asks for the passphrase of your key and uploads. For a Raspberry Pi that is arm64, also on an x86-64 computer: the build runs nothing, so it needs no emulator. Unpacked, the image has about 60 MB.
 
 `hoist device show DEVICE` then says that `web` is `running` and `healthy`.
 
