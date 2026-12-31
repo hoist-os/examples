@@ -1,0 +1,42 @@
+name: bluetooth
+services:
+  # The Bluetooth stack: BlueZ and a D-Bus of its own. It alone has rights on the device.
+  radio:
+    build:
+      context: radio
+      args:
+        # The day of its packages. BlueZ gets fixes, and a build keeps what Docker has: put today's
+        # date here and below and push again, and both are fetched anew.
+        PACKAGES_OF: "2026-12-30"
+    # The device's own network. The kernel opens a Bluetooth socket there and in no other one.
+    # With it the service also has every network interface and port of the device.
+    network_mode: host
+    # To switch the adapter on and off, to scan and to pair. With `network_mode: host` it also
+    # changes the device's addresses, routes and firewall rules.
+    cap_add: [NET_ADMIN]
+    volumes:
+      # The socket of BlueZ's D-Bus, through which `app` reaches the radio.
+      - bus:/run/bus
+      # The pairing keys. They stay when the service starts again.
+      - keys:/var/lib/bluetooth
+    restart: unless-stopped
+
+  # Your program. It has no rights on the device and reaches BlueZ through the socket.
+  app:
+    build:
+      context: app
+      args:
+        PACKAGES_OF: "2026-12-30"
+    environment:
+      # The address of the device to connect to, such as AA:BB:CC:DD:EE:FF, and the UUID of the
+      # characteristic to read. No values here: the fleet, a group or the device sets them.
+      BLUETOOTH_DEVICE:
+      BLUETOOTH_CHARACTERISTIC:
+    # Read-only: the app may use the socket, and not put another in its place.
+    volumes: ["bus:/run/bus:ro"]
+    depends_on: [radio]
+    restart: unless-stopped
+
+volumes:
+  bus:
+  keys:

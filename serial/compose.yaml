@@ -1,0 +1,18 @@
+name: serial
+services:
+  # Reads a USB serial adapter and logs each line. It gets that one adapter and nothing else.
+  serial:
+    build:
+      context: serial
+      args:
+        # The day of its packages. A build keeps what Docker has: put today's date here and push
+        # again, and they are fetched anew.
+        PACKAGES_OF: "2026-12-30"
+    devices:
+      # Put the name of your adapter here, as it is in /dev/serial/by-id of the device. It has to
+      # be plugged in when the release starts.
+      - /dev/serial/by-id/usb-YOUR_ADAPTER-if00-port0:/dev/ttyUSB0:rw
+    environment:
+      # The speed of the line. Without a value it is 9600.
+      SERIAL_BAUD:
+    restart: unless-stopped

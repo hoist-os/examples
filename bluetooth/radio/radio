@@ -1,0 +1,34 @@
+#!/bin/bash
+# The D-Bus of this app and BlueZ on it. When the bus ends, the container ends, and the engine
+# starts the service again. BlueZ alone is started again here: where the system has no Bluetooth
+# it ends at once, and the bus stays, so that `app` can say what is wrong.
+set -eu
+
+socket=/run/bus/system_bus_socket
+# What a power cut leaves: the old socket, with which no new bus starts.
+rm -f "$socket"
+
+trap 'kill $(jobs -p) 2>/dev/null; wait; exit 0' TERM INT
+
+dbus-daemon --config-file=/etc/radio/bus.conf --nofork --nopidfile &
+bus=$!
+for _ in $(seq 100); do
+    [ -S "$socket" ] && break
+    sleep 0.1
+done
+
+while kill -0 "$bus" 2>/dev/null; do
+    # BlueZ looks for the system's bus: this is it.
+    # The example uses Bluetooth Low Energy only, so the plugins with which a paired device becomes
+    # a keyboard or mouse of this device (`hog`, and `input` for classic Bluetooth) or a network
+    # interface (`network`) are off: take a name out of the list to have it back, and take
+    # `ControllerMode` out of main.conf for classic Bluetooth.
+    DBUS_SYSTEM_BUS_ADDRESS="unix:path=$socket" /usr/libexec/bluetooth/bluetoothd --nodetach \
+        --noplugin=input,hog,network &
+    wait -n || true
+    kill -0 "$bus" 2>/dev/null || break
+    echo "BlueZ ended, starting it again in 30 seconds"
+    sleep 30 &
+    wait $! || true
+done
+exit 1

@@ -1,0 +1,23 @@
+name: pins
+services:
+  # Switches one pin of the board and reads another one.
+  gpio:
+    build:
+      context: gpio
+      args:
+        # The day of its packages. A build keeps what Docker has: put today's date here and below
+        # and push again, and both are fetched anew.
+        PACKAGES_OF: "2026-12-30"
+    devices:
+      # The chip with the pins of the board's header. It gives the service every pin of that chip
+      # that no driver holds, not only the two it uses. Read and write, and no making of device
+      # files.
+      - /dev/gpiochip0:/dev/gpiochip0:rw
+    environment:
+      # The line to switch and the line to read, by their numbers after `GPIO`. No values here: the
+      # program drives no pin before the fleet, a group or the device sets both.
+      # Another chip than /dev/gpiochip0.
+      GPIO_CHIP:
+      GPIO_OUTPUT:
+      GPIO_INPUT:
+    restart: unless-stopped
