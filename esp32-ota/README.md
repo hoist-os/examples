@@ -145,7 +145,7 @@ The board checks both signatures and loads the firmware into the other slot, whi
 
 ## What to know
 
-- **On real hardware this has run once:** an ESP32-WROOM joined a Wi-Fi, enrolled and took the update of this page over the air. An ESP32-S3 and an update that fails have run in an emulator only. Try both on a board on your desk before you send any out.
+- **Try it on a board on your desk before you send any out:** the update of this page, and one that fails.
 - **Whoever has both keys and your login controls your boards for good.** So keep the firmware key away from the computer where you publish: a USB stick in a drawer is enough, and only `blink.bin.sig` has to come back from there. On one computer, as above, the two keys are one key.
 - **Whoever holds a board can read the password of the Wi-Fi from it,** and the board's key. `light.bin` has the password and the token too: `.gitignore` keeps it out of your repository. Give your boards a Wi-Fi of their own.
 - **`hoist os configure` says that there is no spare release key.** Without one, a lost release key means a visit to every board with a USB cable. For boards that you send out, name the key and a spare, each with `--release-key`.

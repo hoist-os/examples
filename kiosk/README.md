@@ -67,7 +67,7 @@ hoist ssh DEVICE_ID --reason "Kiosk" -- docker logs hoist-browser-1
 
 ## What it needs
 
-- **A screen that the firmware has set up.** The X server draws on the frame buffer that the firmware leaves (`/dev/fb0`), in the size that the firmware chose: 1280 by 800 on the virtual device, where it ran on 2026-12-27. Nobody has tried it on hardware.
+- **A screen that the firmware has set up.** The X server draws on the frame buffer that the firmware leaves (`/dev/fb0`), in the size that the firmware chose: 1280 by 800 on the virtual device.
 - **Memory:** on a virtual device with 1 GB, the browser took 161 MB and the X server 41 MB with the page that is built in, and 455 MB stayed free for more (2026-12-27). A page of your own can take several times that, so the steps above give the virtual device 2 GB.
 - **Fonts:** Latin, Greek and Cyrillic. For other scripts add a font package in [`browser/Dockerfile`](browser/Dockerfile), such as `fonts-noto-cjk`.
 

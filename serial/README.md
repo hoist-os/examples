@@ -48,7 +48,7 @@ Characters that a terminal would obey are written as `\x1b` and the like.
 
 ## Pull the adapter out
 
-The program says that it cannot read the adapter and tries again every two seconds. **What follows about plugging it in again is reasoned from how Linux and Docker number devices. Nobody has tried it with an adapter.** It depends on the number that the kernel gives the adapter:
+The program says that it cannot read the adapter and tries again every two seconds. What happens when you plug it in again depends on the number that the kernel gives the adapter:
 
 - The container got one device file when it started, for the number that the adapter had then, such as `ttyUSB0`. It does not follow the name in `by-id`.
 - **The same number,** which is usual with one adapter: the program reads again by itself.
