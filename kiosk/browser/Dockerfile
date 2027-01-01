@@ -13,7 +13,8 @@ RUN echo "packages of ${PACKAGES_OF:?give the build the day of its packages}" \
 
 COPY browser /usr/local/bin/browser
 COPY page /usr/share/kiosk
-# No page over http, also not one that another page leads to (browser).
+# No page over http, also not one that another page leads to (browser), and what somebody at the
+# keyboard does not get of the browser (README.md).
 COPY policy.json /etc/chromium/policies/managed/kiosk.json
 
 USER kiosk

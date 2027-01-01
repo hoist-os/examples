@@ -19,6 +19,7 @@
 <time id="clock"></time>
 <h1>This kiosk has no page yet</h1>
 <p>Give it one: <code>hoist fleet set-env FLEET KIOSK_URL=https://example.com</code></p>
+<p id="input">Press a key, click or touch the screen: this line says what arrived.</p>
 <script>
   // The clock shows that the screen is alive. Time is UTC: a container knows no other.
   const clock = document.getElementById('clock');
@@ -29,6 +30,14 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  // Whoever plugs in a keyboard or a mouse sees here that it works. The title is for the test.
+  function arrived(what) {
+    document.getElementById('input').textContent = what;
+    document.title = 'Kiosk: ' + what;
+  }
+  addEventListener('keydown', event => arrived('Key ' + event.key));
+  addEventListener('pointerdown', event => arrived(event.pointerType === 'touch' ? 'Touch' : 'Click'));
 </script>
 </body>
 </html>

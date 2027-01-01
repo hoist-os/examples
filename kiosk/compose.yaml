@@ -1,6 +1,7 @@
 name: kiosk
 services:
-  # The device's screen: an X server, and nothing else. It alone gets hardware of the device.
+  # The device's screen, with its keyboard, mouse and touch: an X server, and nothing else. It alone
+  # gets hardware of the device.
   screen:
     build:
       context: screen
@@ -8,14 +9,17 @@ services:
         # The day of its packages. The X server and Chromium get fixes every few weeks, and a build
         # keeps what Docker has: put today's date here and below and push again, and both are
         # fetched anew.
-        PACKAGES_OF: "2026-12-27"
+        PACKAGES_OF: "2027-01-01"
     devices:
-      # The frame buffer that the firmware left: what the screen shows.
+      # The frame buffer: what the screen shows.
       - /dev/fb0:/dev/fb0:rw
       # The consoles. tty0 is whichever one is in front: the X server takes the screen from it to
       # one of its own, the seventh, and gives it back when it stops.
       - /dev/tty0:/dev/tty0:rw
       - /dev/tty7:/dev/tty7:rw
+      # The keyboards, mice and whatever else the device has for input: a folder, of which the
+      # service gets what is there when it starts. To write as well: the lamps of a keyboard.
+      - /dev/input:/dev/input:rw
     # To switch between consoles. With tty0 it reaches every text console of the device.
     cap_add: [SYS_TTY_CONFIG]
     volumes: ["display:/tmp/.X11-unix"]
@@ -26,7 +30,7 @@ services:
     build:
       context: browser
       args:
-        PACKAGES_OF: "2026-12-27"
+        PACKAGES_OF: "2027-01-01"
     environment:
       # The page to show. It has no value here: the fleet, a group or the device sets it.
       KIOSK_URL:

@@ -1,19 +1,81 @@
 #!/bin/sh
-# The screen of the kiosk: an X server on the device's own screen. When it ends, the container
-# ends, and the engine starts the service again.
+# The screen of the kiosk: an X server on the device's own screen, with the keyboards, mice and
+# touch screens of the device. When it ends, the container ends, and the engine starts the service again.
 set -eu
 
 # What a power cut leaves: the lock, with which no new server starts, and the old socket.
 rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
 chmod 1777 /tmp/.X11-unix
 
+# What the device has for input, each with the number that it got when it was plugged in.
+plugged_in() {
+    for each in /sys/class/input/event*; do readlink "$each" || true; done 2>/dev/null
+}
+had=$(plugged_in)
+
+# This container has the device files of its start. The X server gets each by its name: it would
+# ask the device manager for them, and a container has none. The first one stands for the pointer
+# and the keyboard that the server otherwise makes up, with drivers that are not here.
+devices=
+layout=
+first=' "CorePointer" "CoreKeyboard"'
+pointer=-nocursor
+for file in /dev/input/event*; do
+    [ -c "$file" ] || continue
+    name=${file##*/}
+    # The keys of another country go here: Option "XkbLayout" "de"
+    devices="$devices
+Section \"InputDevice\"
+    Identifier \"$name\"
+    Driver \"evdev\"
+    Option \"Device\" \"$file\"
+EndSection"
+    layout="$layout
+    InputDevice \"$name\"$first"
+    first=
+    # A pointer only with something that has the left button of a mouse: a touch screen has none,
+    # and the remote control that a Raspberry Pi sees at each HDMI socket says that it moves one.
+    # The button is bit 272 of the keys: bit 16 of the fifth word from the right.
+    # shellcheck disable=SC2046  # the words
+    set -- $(cat "/sys/class/input/$name/device/capabilities/key" 2>/dev/null)
+    [ $# -ge 5 ] || continue
+    shift $(($# - 5))
+    [ $((0x$1 & 0x10000)) -eq 0 ] || pointer=
+done
+mkdir -p /etc/X11/xorg.conf.d
+rm -f /etc/X11/xorg.conf.d/kiosk.conf
+if [ -n "$layout" ]; then
+    # DontVTSwitch: no key leads to another console of the device.
+    cat >/etc/X11/xorg.conf.d/kiosk.conf <<END
+Section "ServerFlags"
+    Option "AutoAddDevices" "false"
+    Option "DontVTSwitch" "true"
+EndSection
+$devices
+Section "ServerLayout"
+    Identifier "kiosk"$layout
+EndSection
+END
+fi
+
 # A stop ends the X server first, which gives the screen back to the device's console.
 trap 'kill "$xorg" 2>/dev/null; wait "$xorg" 2>/dev/null; exit 0' TERM INT
 
-# On a console of its own, without a pointer, and never dark.
+# On a console of its own, and never dark.
 # -ac: whoever has the socket may draw. Only the services of this app that mount its volume have
 #   it, and the server listens nowhere else.
-Xorg :0 vt7 -nocursor -s 0 -dpms -ac -nolisten tcp -nolisten local &
+# shellcheck disable=SC2086  # no pointer is one word, a pointer is none
+Xorg :0 vt7 $pointer -s 0 -dpms -ac -nolisten tcp -nolisten local &
 xorg=$!
+
+# A keyboard or a mouse that is plugged in or pulled out ends the server too: the service starts
+# again, and that is how it gets the device files of now. One thing that is plugged in can be
+# several devices, which come one after the other.
+while kill -0 "$xorg" 2>/dev/null && [ "$(plugged_in)" = "$had" ]; do
+    sleep 2 &
+    wait $!
+done
+sleep 1
+kill "$xorg" 2>/dev/null || true
 wait "$xorg" || true
 exit 1
